@@ -496,7 +496,9 @@ export function buildDeliveryPlan(input: {
     outputs: { master, share },
     commands: [
       loudnormPass2Command(input.renderedFile, master, input.measuredLoudness),
-      `ffmpeg -hide_banner -i ${master} -vf scale=trunc(iw/2)*2:trunc(ih/2)*2 -c:v libx264 -crf 24 -preset medium -c:a aac -b:a 128k ${share}`,
+      // ⚠️ -vf 的值必须加引号：trunc(iw/2)*2 里的括号未加引号时 /bin/sh 与 bash 都会报
+      //    `Syntax error: "(" unexpected`（2026-11-05 实测，规范里的命令是要被执行的原字符串）
+      `ffmpeg -hide_banner -i ${master} -vf 'scale=trunc(iw/2)*2:trunc(ih/2)*2' -c:v libx264 -crf 24 -preset medium -c:a aac -b:a 128k ${share}`,
     ],
     qa: ['machine', 'visual'],
   }

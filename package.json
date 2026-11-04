@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "seed": "node prisma/seed.mjs",
-    "prebuild": "node scripts/check-changelog.mjs"
+    "prebuild": "node scripts/check-changelog.mjs",
+    "deliver": "node scripts/deliver.mjs"
   },
   "keywords": [],
   "author": "",

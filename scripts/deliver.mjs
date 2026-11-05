@@ -14,12 +14,19 @@
  *   <out>/<name>-contact.jpg  联络表 9 帧（3x3）
  *   <out>/<name>-qa.json      机器质检报告（passed/failures/fields）
  * 退出码：0 通过 / 1 质检不过 / 2 用法错误 / 3 执行异常
- * 依赖：PATH 有 ffmpeg / ffprobe（NAS、Linux 生产机有；Mac 无，需先装）
+ * 依赖：ffmpeg / ffprobe（本机实测在 /usr/local/bin；脚本已把 /usr/local/bin、/opt/homebrew/bin 补进 PATH，
+ *       因为 ssh/cron 的非交互 PATH 里没有它们 ⇒ 早先会假报「ffmpeg 不存在」）
  * 注意：本文件是 .mjs 而非 .ts —— scripts/ 不进 Next 的类型检查，避免为 .ts 扩展名导入去改 tsconfig。
+ *       TS 模块一律经 ./load-ts.mjs 加载：Node v22.22.3 无 --experimental-strip-types，
+ *       裸 `import('../lib/x.ts')` 会抛 Unknown file extension ".ts"（2026-11-05 B班 实测）。
  */
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
+import { loadTs } from './load-ts.mjs'
+
+// 非交互 shell 的 PATH 常缺 /usr/local/bin（Mac 的 ffmpeg 就在这）⇒ 显式补齐
+process.env.PATH = ['/usr/local/bin', '/opt/homebrew/bin', process.env.PATH ?? ''].filter(Boolean).join(':')
 
 function sh(cmd) {
   const r = spawnSync('/bin/sh', ['-c', cmd], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 })
@@ -69,7 +76,10 @@ function probeOf(file) {
 }
 
 async function runDelivery(input, outDir, name, clockOverride) {
-  const { loudnormPass1Command, buildDeliveryPlan, contactSheetTimestamps, buildMachineQaReport } = await import('../lib/presenter-pipeline.ts')
+  const { loudnormPass1Command, buildDeliveryPlan, contactSheetTimestamps, buildMachineQaReport } = await loadTs(
+    '../lib/presenter-pipeline.ts',
+    import.meta.url,
+  )
   for (const p of [input, outDir]) {
     if (/[\s'"`$]/.test(p)) throw new Error(`路径含空格/引号，无法安全拼进 ffmpeg 命令：${p}`)
   }
@@ -142,7 +152,7 @@ async function runDelivery(input, outDir, name, clockOverride) {
 }
 
 async function selfcheck(outDir) {
-  const { buildMachineQaReport } = await import('../lib/presenter-pipeline.ts')
+  const { buildMachineQaReport } = await loadTs('../lib/presenter-pipeline.ts', import.meta.url)
   const dir = join(outDir, '.selfcheck')
   rmSync(dir, { recursive: true, force: true })
   mkdirSync(dir, { recursive: true })

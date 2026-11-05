@@ -8,7 +8,7 @@ import {
 
 export const runtime = 'nodejs'
 
-const MOSS_TTS_URL = process.env.MOSS_TTS_URL || 'http://124.222.200.151/moss-tts'
+const MOSS_TTS_URL = process.env.MOSS_TTS_URL || 'https://hcyz.online/moss-tts'
 
 export async function POST(request: NextRequest) {
   try {

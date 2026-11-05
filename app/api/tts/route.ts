@@ -6,7 +6,7 @@ export const runtime = 'nodejs'
  * TTS 语音合成
  * 引擎链：MOSS-TTS-Nano (Tencent Cloud) → msedge-tts (微软免费)
  */
-const MOSS_TTS_URL = process.env.MOSS_TTS_URL || 'http://124.222.200.151/moss-tts'
+const MOSS_TTS_URL = process.env.MOSS_TTS_URL || 'https://hcyz.online/moss-tts'
 
 const EDGE_VOICE_MAP: Record<string, string> = {
   zh: 'zh-CN-XiaoxiaoNeural',

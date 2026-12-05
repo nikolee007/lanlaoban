@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { bodyViolation } from './lib/sensitive'
 
 /** 需要登录才能访问的路由 */
 const PROTECTED_PATHS = [
@@ -33,8 +34,24 @@ const PUBLIC_PATHS = [
   '/api/auth/register',
 ]
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl
+
+  // 全产品违禁词守卫（2026-12-05）：所有 /api 写请求统一扫 body。
+  // 读 clone 不消费原 body；非 JSON（上传/流式）解析失败直接放行，交给路由自己处理。
+  if (pathname.startsWith('/api/') && ['POST', 'PUT', 'PATCH'].includes(request.method)) {
+    try {
+      const body = await request.clone().json()
+      if (bodyViolation(body, pathname)) {
+        return NextResponse.json(
+          { success: false, error: '内容包含不允许的词语，请修改后再发' },
+          { status: 400 },
+        )
+      }
+    } catch {
+      /* 非 JSON / 大文件 / 流式请求：不拦，交给路由 */
+    }
+  }
 
   // 跳过公开路由
   if (PUBLIC_PATHS.some(p => pathname === p || pathname.startsWith(p + '/'))) {

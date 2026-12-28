@@ -36,12 +36,12 @@ const config: Config = {
       },
       borderRadius: {
         '2xl': '16px',
-        '3xl': '20px',
+        '3xl': '22px',
       },
       boxShadow: {
-        'apple': '0 2px 12px rgba(0,0,0,0.04)',
-        'apple-md': '0 4px 24px rgba(0,0,0,0.06)',
-        'apple-lg': '0 8px 40px rgba(0,0,0,0.08)',
+        'apple': '0 1px 2px rgba(17,19,24,0.03), 0 10px 30px -14px rgba(17,19,24,0.16)',
+        'apple-md': '0 1px 2px rgba(17,19,24,0.04), 0 16px 36px -16px rgba(17,19,24,0.20)',
+        'apple-lg': '0 2px 4px rgba(17,19,24,0.04), 0 24px 60px -20px rgba(17,19,24,0.28)',
         'ai-glow': '0 0 20px rgba(139,92,246,0.15), 0 4px 24px rgba(0,0,0,0.06)',
         'ai-glow-lg': '0 0 40px rgba(139,92,246,0.2), 0 8px 40px rgba(0,0,0,0.08)',
       },

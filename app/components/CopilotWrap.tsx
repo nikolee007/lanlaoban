@@ -1,15 +1,32 @@
 'use client'
+import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { CopilotKit } from '@copilotkit/react-core'
 import { CopilotSidebar } from '@copilotkit/react-ui'
 
-/** AI 助手包装：Demo 展示页不加载（避免未登录 /api/copilotkit 401 触发 script error） */
+/**
+ * AI 助手包装：只给**已登录**用户加载（2026-12-29）。
+ * - 原来未登录访客也会挂 CopilotKit ⇒ 首页底部弹「Runtime info request failed with status 401」红条，
+ *   右上角还出现 CopilotKit dev 横幅；/demo 早已被排除（见老注释），现在按 lanlaoban_token 门控：
+ *   没 token 直接渲染 children，不请求 /api/copilotkit。
+ * - 同时关掉 showDevConsole（开发/生产都不显示它那条横幅）。
+ */
 export default function CopilotWrap({ children }: { children: React.ReactNode }) {
   const pathname = usePathname()
-  if (pathname?.startsWith('/demo')) return <>{children}</>
+  const [authed, setAuthed] = useState(false)
+
+  useEffect(() => {
+    try {
+      setAuthed(!!localStorage.getItem('lanlaoban_token'))
+    } catch {
+      setAuthed(false)
+    }
+  }, [pathname])
+
+  if (pathname?.startsWith('/demo') || !authed) return <>{children}</>
 
   return (
-    <CopilotKit runtimeUrl="/api/copilotkit">
+    <CopilotKit runtimeUrl="/api/copilotkit" showDevConsole={false}>
       {children}
       <CopilotSidebar
         defaultOpen={false}

@@ -8,6 +8,7 @@ import NewUserGuide from './components/NewUserGuide'
 import UpdateNoticeBar from './components/UpdateNoticeBar'
 import BackgroundTaskMonitor from './components/BackgroundTaskMonitor'
 import CopilotWrap from './components/CopilotWrap'
+import OpenUiAssistantPanel from './components/OpenUiAssistantPanel'
 import '@copilotkit/react-ui/styles.css'
 
 export const metadata: Metadata = {
@@ -76,6 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <NewUserGuide />
             {/* 新版本首次进入的轻提示（同一版本只提示一次；拉不到更新说明时整条不渲染） */}
             <UpdateNoticeBar />
+            <OpenUiAssistantPanel />
           </Providers>
           </CopilotWrap>
         </ErrorBoundary>

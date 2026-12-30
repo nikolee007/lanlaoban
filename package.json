@@ -21,6 +21,7 @@
     "@copilotkit/react-ui": "^1.61.1",
     "@copilotkit/runtime": "^1.61.1",
     "@libsql/client": "^0.14.0",
+    "@openuidev/react-lang": "^1.4.3",
     "@prisma/client": "^5.22.0",
     "@remotion/bundler": "^4.0.481",
     "@remotion/player": "^4.0.481",
@@ -39,7 +40,8 @@
     "react-markdown": "^10.1.0",
     "remark-gfm": "^4.0.1",
     "remotion": "^4.0.481",
-    "sharp": "^0.33.5"
+    "sharp": "^0.33.5",
+    "zod": "^3.25.76"
   },
   "devDependencies": {
     "@testing-library/jest-dom": "^6.9.1",
